@@ -127,7 +127,7 @@ async function sendComment(videoId){
 $("#google").onclick=async()=>{
  const b=$("#google");b.disabled=true;status("Открываем Google через Supabase…");
  try{
-  const {error}=await supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.href,queryParams:{prompt:"select_account"}}});
+  const {error}=await supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin + window.location.pathname,queryParams:{prompt:"select_account"}}});
   if(error)throw error;
  }catch(e){console.error(e);status("Ошибка Google-входа: "+e.message,true);b.disabled=false}
 };
