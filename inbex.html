@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Письмо для тебя 💌</title>
+<style>
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 50% 25%, #ffeaf2 0%, #ffd3e3 40%, #f7b0cd 100%);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .wrap {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform-origin: center center;
+  }
+
+  /* ===== КОНВЕРТ ===== */
+  .envelope {
+    position: relative;
+    width: 400px;
+    height: 270px;
+    cursor: pointer;
+    perspective: 1200px;
+    filter: drop-shadow(0 22px 32px rgba(180, 70, 120, .35));
+    animation: wobble 3.2s ease-in-out infinite;
+  }
+  .envelope.open { animation: none; cursor: default; }
+
+  @keyframes wobble {
+    0%, 100% { transform: rotate(0deg) translateY(0); }
+    25%      { transform: rotate(-1.6deg) translateY(-3px); }
+    75%      { transform: rotate(1.6deg) translateY(-3px); }
+  }
+
+  .back {
+    position: absolute;
+    inset: 0;
+    border-radius: 10px;
+    background: linear-gradient(160deg, #ff9dbc 0%, #f2739c 100%);
+    z-index: 1;
+  }
+
+  /* передняя часть конверта с V-вырезом */
+  .front {
+    position: absolute;
+    inset: 0;
+    border-radius: 10px;
+    background: linear-gradient(200deg, #ff8fb3 0%, #ea5f8f 100%);
+    clip-path: polygon(0% 100%, 0% 30%, 50% 72%, 100% 30%, 100% 100%);
+    z-index: 3;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,.25);
+  }
+
+  /* клапан */
+  .flap {
+    position: absolute;
+    inset: 0;
+    border-radius: 10px 10px 0 0;
+    background: linear-gradient(170deg, #ffb0ca 0%, #f57fa5 100%);
+    clip-path: polygon(0% 0%, 100% 0%, 50% 72%);
+    transform-origin: top center;
+    transform: rotateX(0deg);
+    transition: transform .9s cubic-bezier(.6,.05,.3,1);
+    z-index: 4;
+  }
+  .envelope.open .flap {
+    transform: rotateX(-180deg);
+    z-index: 0;
+  }
+
+  /* сургучная печать */
+  .seal {
+    position: absolute;
+    left: 50%;
+    top: 58%;
+    transform: translate(-50%, -50%);
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ff7091 0%, #d92a58 70%);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    box-shadow: 0 5px 12px rgba(190, 25, 70, .5), inset 0 -2px 6px rgba(0,0,0,.2);
+    z-index: 5;
+    transition: opacity .3s ease, transform .4s ease;
+  }
+  .envelope.open .seal {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(.3) rotate(45deg);
+  }
+
+  /* ===== ПИСЬМО ===== */
+  .letter {
+    position: absolute;
+    left: 30px;
+    right: 30px;
+    top: 24px;
+    background: #fffdf8;
+    border-radius: 14px;
+    padding: 22px 22px 20px;
+    box-shadow: 0 12px 28px rgba(0,0,0,.16);
+    z-index: 2;
+    opacity: 0;
+    transform: translateY(45px) scale(.9);
+    transition:
+      transform .95s cubic-bezier(.2,.9,.3,1.25) .35s,
+      opacity .55s ease .35s,
+      z-index 0s .35s;
+    pointer-events: none;
+    text-align: center;
+  }
+  .envelope.open .letter {
+    opacity: 1;
+    transform: translateY(-152px) scale(1);
+    z-index: 6;
+    pointer-events: auto;
+  }
+
+  .line1 {
+    margin: 0 0 10px;
+    font-size: 18px;
+    line-height: 1.35;
+    color: #5b4a55;
+    font-weight: 500;
+  }
+  .line2 {
+    margin: 0 0 18px;
+    font-size: 23px;
+    font-weight: 800;
+    color: #d81b60;
+    letter-spacing: .2px;
+  }
+
+  .buttons {
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 999px;
+    padding: 11px 30px;
+    font-size: 16px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+  }
+  .btn.yes {
+    background: linear-gradient(140deg, #ff5c8a, #e01f5c);
+    color: #fff;
+    box-shadow: 0 7px 16px rgba(224, 31, 92, .42);
+  }
+  .btn.yes:hover {
+    transform: translateY(-2px) scale(1.06);
+    box-shadow: 0 10px 22px rgba(224, 31, 92, .55);
+  }
+  .btn.yes:active { transform: scale(.97); }
+
+  .btn.no {
+    background: #f2eef3;
+    color: #83727f;
+    box-shadow: 0 4px 10px rgba(0,0,0,.09);
+    transition: transform .25s cubic-bezier(.2,.9,.3,1.4), background .2s;
+  }
+
+  .result {
+    margin: 16px 0 0;
+    font-size: 18px;
+    font-weight: 800;
+    color: #e01f5c;
+    opacity: 0;
+    transform: scale(.7);
+    transition: all .45s cubic-bezier(.2,.9,.3,1.5);
+  }
+  .result.show { opacity: 1; transform: scale(1); }
+
+  .hint {
+    margin: 26px 0 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: #a8557d;
+    opacity: .9;
+    transition: opacity .4s ease, transform .4s ease;
+    letter-spacing: .3px;
+  }
+  .hint.hidden { opacity: 0; transform: translateY(-8px); }
+
+  /* ===== ЛЕТЯЩИЕ СЕРДЕЧКИ ===== */
+  .heart {
+    position: fixed;
+    bottom: -50px;
+    font-size: 24px;
+    pointer-events: none;
+    z-index: 100;
+    animation: floatUp 3s ease-out forwards;
+  }
+  @keyframes floatUp {
+    0%   { transform: translateY(0) rotate(0deg) scale(.6); opacity: 0; }
+    15%  { opacity: 1; }
+    100% { transform: translateY(-115vh) rotate(40deg) scale(1.2); opacity: 0; }
+  }
+
+  /* ===== АДАПТИВ ===== */
+  @media (max-width: 520px) {
+    .wrap { transform: scale(.82); }
+  }
+  @media (max-width: 400px) {
+    .wrap { transform: scale(.7); }
+  }
+  @media (max-height: 700px) {
+    .wrap { transform: scale(.8); }
+  }
+</style>
+</head>
+<body>
+
+  <div class="wrap">
+    <div class="envelope" id="env">
+      <div class="back"></div>
+
+      <div class="letter" id="letter">
+        <p class="line1">я так рад что ты приехала 🥰🥰</p>
+        <p class="line2">купиш шаурму</p>
+
+        <div class="buttons" id="buttons">
+          <button class="btn yes" id="yes">Да</button>
+          <button class="btn no" id="no">Нет</button>
+        </div>
+
+        <p class="result" id="result"></p>
+      </div>
+
+      <div class="front"></div>
+      <div class="flap"></div>
+      <div class="seal">♥</div>
+    </div>
+
+    <p class="hint" id="hint">Нажми на конверт 💌</p>
+  </div>
+
+<script>
+  const env     = document.getElementById('env');
+  const hint    = document.getElementById('hint');
+  const yesBtn  = document.getElementById('yes');
+  const noBtn   = document.getElementById('no');
+  const buttons = document.getElementById('buttons');
+  const result  = document.getElementById('result');
+
+  let opened = false;
+
+  /* --- Открытие конверта --- */
+  env.addEventListener('click', () => {
+    if (opened) return;
+    opened = true;
+    env.classList.add('open');
+    hint.classList.add('hidden');
+  });
+
+  /* --- Кнопка «Нет» убегает --- */
+  let dodges = 0;
+
+  function dodge() {
+    dodges++;
+    const maxX = 62;
+    const maxY = 55;
+    const x = (Math.random() * 2 - 1) * maxX;
+    const y = (Math.random() * 2 - 1) * maxY;
+    const scale = Math.max(0.55, 1 - dodges * 0.07);
+    noBtn.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+  }
+
+  noBtn.addEventListener('mouseenter', dodge);
+  noBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    dodge();
+  });
+  noBtn.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    dodge();
+  }, { passive: false });
+
+  /* --- Кнопка «Да» --- */
+  yesBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    buttons.style.display = 'none';
+    result.textContent = 'Урааа! 🥳 Шаурма будет!';
+    result.classList.add('show');
+    spawnHearts();
+  });
+
+  /* --- Сердечки --- */
+  function spawnHearts() {
+    const emojis = ['❤️', '🥰', '💖', '✨', '🎉', '💕'];
+    for (let i = 0; i < 28; i++) {
+      const h = document.createElement('div');
+      h.className = 'heart';
+      h.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      h.style.left = Math.random() * 100 + 'vw';
+      h.style.fontSize = (16 + Math.random() * 26) + 'px';
+      h.style.animationDelay = (Math.random() * 0.9) + 's';
+      h.style.animationDuration = (2.4 + Math.random() * 1.6) + 's';
+      document.body.appendChild(h);
+      setTimeout(() => h.remove(), 4200);
+    }
+  }
+</script>
+</body>
+</html>
